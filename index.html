@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>angelHUB | 1333 Covenant</title>
+<meta name="description" content="angelHUB by 1333 Covenant - a personal start page with local weather, moon phase, world clocks, to-do and bills lists, sticky notes, music and ambient sounds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/gridstack.min.css">
+<link rel="stylesheet" href="angelhub.css?v=5">
+</head>
+<body>
+
+<!-- angelOS backdrop: beach video, colour wash, light trails, rising bubbles; HUB grid lines over it -->
+<!-- Optional background video: drop a loop in and point src at it.
+<video class="bg-video" autoplay muted loop playsinline>
+  <source src="media/background.mp4" type="video/mp4">
+</video>
+-->
+<div class="bg-wash"></div>
+<div class="bg-grid"></div>
+<div class="wisp w1"><svg viewBox="0 0 800 220" preserveAspectRatio="none"><path d="M0,140 C200,40 400,200 600,90 C700,40 780,80 800,60" fill="none" stroke="url(#g1)" stroke-width="6" stroke-linecap="round"/><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#C9B6F5" stop-opacity="0"/><stop offset="45%" stop-color="#C9B6F5" stop-opacity="0.55"/><stop offset="100%" stop-color="#4DD0C4" stop-opacity="0"/></linearGradient></defs></svg></div>
+<div class="wisp w2"><svg viewBox="0 0 800 200" preserveAspectRatio="none"><path d="M0,80 C180,180 380,20 560,120 C660,170 740,120 800,140" fill="none" stroke="url(#g2)" stroke-width="6" stroke-linecap="round"/><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#FFB06B" stop-opacity="0"/><stop offset="50%" stop-color="#8FE3C0" stop-opacity="0.5"/><stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/></linearGradient></defs></svg></div>
+<div class="bubbles" id="bubbles"></div>
+
+<div id="windows-layer"></div>
+
+<!-- Default layout: 24 columns x 12 rows above the world-clock banner and the taskbar. A saved layout (hyb_layout) overrides these gs-* values. -->
+<main class="grid-stack">
+
+  <div class="grid-stack-item" gs-id="today" gs-x="0" gs-y="0" gs-w="5" gs-h="2" gs-min-w="3" gs-min-h="2">
+    <section class="grid-stack-item-content panel p-clock">
+      <h2 class="ptitle"><span class="brand-dot"></span>angelHUB <span class="psub" id="tb-greet"></span>
+        <button type="button" class="icon-btn right" id="settings-open" title="Settings">&#x2699;</button>
+      </h2>
+      <div class="pbody">
+        <div class="tb-time" id="tb-time">--:--</div>
+        <div class="tb-row">
+          <div class="tb-date" id="tb-date">&nbsp;</div>
+          <div class="chip" id="hol-chip" hidden></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-stack-item" gs-id="moon" gs-x="0" gs-y="2" gs-w="5" gs-h="4" gs-min-w="3" gs-min-h="3">
+    <section class="grid-stack-item-content panel p-moon">
+      <h2 class="ptitle"><span class="glyph">&#x25D0;</span>Moon</h2>
+      <div class="pbody">
+        <div class="moon-top">
+          <div class="moon-disc">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs>
+                <radialGradient id="moonLit" cx="45%" cy="40%" r="70%">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset="0.65" stop-color="#e6f7ff"/>
+                  <stop offset="1" stop-color="#b9a8f0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="100" cy="100" r="90" class="moon-dark"/>
+              <path id="moon-lit" fill="url(#moonLit)" d=""/>
+              <circle cx="100" cy="100" r="90" class="moon-ring"/>
+            </svg>
+          </div>
+          <div class="moon-info">
+            <div class="moon-name" id="moon-name">&nbsp;</div>
+            <div class="moon-meta" id="moon-meta">&nbsp;</div>
+            <div class="moon-stats" id="moon-stats"></div>
+          </div>
+        </div>
+        <ul class="plain moon-next" id="moon-next"></ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-stack-item" gs-id="verse" gs-x="8" gs-y="0" gs-w="8" gs-h="3" gs-min-w="3" gs-min-h="2">
+    <section class="grid-stack-item-content panel p-verse featured">
+      <h2 class="ptitle"><span class="glyph">&#x271F;</span>Daily Scripture <span class="psub right verse-ref" id="verseRef"></span></h2>
+      <div class="pbody verse-body" id="verseBody" title="Next verse">
+        <p class="verse-text" id="verseText">&hellip;</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-stack-item" gs-id="notes" gs-x="0" gs-y="9" gs-w="5" gs-h="3" gs-min-w="3" gs-min-h="2">
+    <section class="grid-stack-item-content panel p-notes">
+      <h2 class="ptitle"><span class="glyph">&#x25A7;</span>Quick notes
+        <button type="button" class="btn small right" id="note-add">+ Note</button>
+      </h2>
+      <div class="pbody"><div class="note-grid" id="note-grid"></div></div>
+    </section>
+  </div>
+
+  <div class="grid-stack-item" gs-id="wx" gs-x="16" gs-y="0" gs-w="8" gs-h="5" gs-min-w="4" gs-min-h="3">
+    <section class="grid-stack-item-content panel p-wx">
+      <h2 class="ptitle"><span class="glyph">&#x25CE;</span>Weather <button type="button" class="place-btn" id="wx-place" title="Change location"></button><span class="psub right" id="wx-updated"></span></h2>
+      <div class="pbody">
+        <div class="alerts" id="alerts" hidden></div>
+        <div class="wx-hero">
+          <div class="wx-now">
+            <div class="wx-temp" id="wx-temp">--</div>
+            <div class="wx-nowmeta">
+              <div class="wx-sky" id="wx-sky">Loading</div>
+              <div id="wx-feels">&nbsp;</div>
+              <div id="wx-hilo">&nbsp;</div>
+            </div>
+          </div>
+          <div class="wx-minor" id="wx-minor"></div>
+        </div>
+        <div class="tiles">
+          <div class="tile">
+            <div class="tlabel">Barometric pressure</div>
+            <div class="tval"><span id="press-val">--</span><span class="tunit">inHg</span></div>
+            <div class="tmeta" id="press-meta">&nbsp;</div>
+            <div class="spark" id="press-spark"></div>
+            <div class="tfoot">24 h back &#x2192; 12 h ahead</div>
+          </div>
+          <div class="tile">
+            <div class="tlabel">UV index</div>
+            <div class="tval"><span id="uv-val">--</span><span class="tunit" id="uv-cat"></span></div>
+            <div class="tmeta" id="uv-meta">&nbsp;</div>
+            <div class="bars" id="uv-bars"></div>
+            <div class="tfoot">daylight hours today</div>
+          </div>
+          <div class="tile">
+            <div class="tlabel">Chance of precipitation</div>
+            <div class="tval"><span id="pop-val">--</span><span class="tunit">% today</span></div>
+            <div class="tmeta" id="pop-meta">&nbsp;</div>
+            <div class="bars" id="pop-bars"></div>
+            <div class="tfoot">hourly, midnight to midnight</div>
+          </div>
+          <div class="tile">
+            <div class="tlabel">Humidity</div>
+            <div class="tval"><span id="hum-val">--</span><span class="tunit">%</span></div>
+            <div class="tmeta" id="hum-meta">&nbsp;</div>
+            <div class="bars" id="hum-bars"></div>
+            <div class="tfoot">hourly, midnight to midnight</div>
+          </div>
+          <div class="tile">
+            <div class="tlabel">Pollen</div>
+            <div class="tval"><span id="pollen-val">--</span><span class="tunit" id="pollen-cat"></span></div>
+            <div class="tmeta" id="pollen-meta">&nbsp;</div>
+            <div class="pollen-rows" id="pollen-rows"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-stack-item" gs-id="forecast" gs-x="16" gs-y="5" gs-w="8" gs-h="4" gs-min-w="4" gs-min-h="2">
+    <section class="grid-stack-item-content panel p-forecast">
+      <h2 class="ptitle"><span class="glyph">&#x25B6;</span>Forecast</h2>
+      <div class="pbody">
+        <h3 class="stitle">Next 24 hours</h3>
+        <div class="hourly" id="hourly"></div>
+        <h3 class="stitle">7 day</h3>
+        <div class="daily" id="daily"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-stack-item" gs-id="todo" gs-x="0" gs-y="6" gs-w="5" gs-h="3" gs-min-w="3" gs-min-h="2">
+    <section class="grid-stack-item-content panel p-todo">
+      <h2 class="ptitle"><span class="glyph">&#x2713;</span>To do <span class="psub right" id="todo-count"></span>
+        <button type="button" class="btn ghost small" id="todo-clear" title="Remove completed tasks">Clear done</button>
+      </h2>
+      <div class="pbody">
+        <form class="addrow" id="todo-form">
+          <input type="text" id="todo-new" placeholder="Add a task" autocomplete="off">
+          <button type="submit" class="btn">Add</button>
+        </form>
+        <ul class="list" id="todo-list"></ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-stack-item" gs-id="hols" gs-x="14" gs-y="9" gs-w="4" gs-h="3" gs-min-w="2" gs-min-h="2">
+    <section class="grid-stack-item-content panel p-hols">
+      <h2 class="ptitle"><span class="glyph">&#x2605;</span>Upcoming</h2>
+      <div class="pbody"><ul class="plain" id="hol-list"></ul></div>
+    </section>
+  </div>
+
+  <div class="grid-stack-item" gs-id="outside" gs-x="5" gs-y="9" gs-w="5" gs-h="3" gs-min-w="3" gs-min-h="2">
+    <section class="grid-stack-item-content panel p-out">
+      <h2 class="ptitle"><span class="glyph">&#x2726;</span>Best time outside <span class="psub right" id="out-day"></span></h2>
+      <div class="pbody">
+        <div class="out-head">
+          <div class="out-win" id="out-win">--</div>
+          <div class="out-score"><b id="out-score">--</b>/ 100<em id="out-word"></em></div>
+        </div>
+        <div class="tmeta" id="out-meta">&nbsp;</div>
+        <div class="bars" id="out-bars"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-stack-item" gs-id="markets" gs-x="10" gs-y="9" gs-w="4" gs-h="3" gs-min-w="2" gs-min-h="2">
+    <section class="grid-stack-item-content panel p-mkt">
+      <h2 class="ptitle"><span class="glyph">&#x25C6;</span>Markets</h2>
+      <div class="pbody markets">
+        <a class="zone mkt" href="https://finance.yahoo.com/quote/%5EDJI/" target="_blank" rel="noopener">
+          <div class="zone-city"><span>Dow Jones</span><span class="mkt-glyph">&#x25C6;</span></div>
+          <div class="zone-time" id="dowPrice">&hellip;</div>
+          <div class="zone-day mkt-change" id="dowChange">&nbsp;</div>
+        </a>
+        <a class="zone mkt" href="https://finance.yahoo.com/quote/%5EIXIC/" target="_blank" rel="noopener">
+          <div class="zone-city"><span>Nasdaq</span><span class="mkt-glyph">&#x25C6;</span></div>
+          <div class="zone-time" id="nasdaqPrice">&hellip;</div>
+          <div class="zone-day mkt-change" id="nasdaqChange">&nbsp;</div>
+        </a>
+        <a class="zone mkt" href="https://www.coingecko.com/en/coins/bitcoin" target="_blank" rel="noopener">
+          <div class="zone-city"><span>BTC</span><span class="mkt-glyph">&#x25C6;</span></div>
+          <div class="zone-time" id="btcPrice">&hellip;</div>
+          <div class="zone-day mkt-change" id="btcChange">&nbsp;</div>
+        </a>
+        <a class="zone mkt" href="https://www.coingecko.com/en/coins/ethereum" target="_blank" rel="noopener">
+          <div class="zone-city"><span>ETH</span><span class="mkt-glyph">&#x25C6;</span></div>
+          <div class="zone-time" id="ethPrice">&hellip;</div>
+          <div class="zone-day mkt-change" id="ethChange">&nbsp;</div>
+        </a>
+        <a class="zone mkt" href="https://www.coingecko.com/en/coins/solana" target="_blank" rel="noopener">
+          <div class="zone-city"><span>SOL</span><span class="mkt-glyph">&#x25C6;</span></div>
+          <div class="zone-time" id="solPrice">&hellip;</div>
+          <div class="zone-day mkt-change" id="solChange">&nbsp;</div>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-stack-item" gs-id="bills" gs-x="18" gs-y="9" gs-w="6" gs-h="3" gs-min-w="4" gs-min-h="2">
+    <section class="grid-stack-item-content panel p-bills">
+      <h2 class="ptitle"><span class="glyph">&#x25B2;</span>Bills due <span class="psub right" id="bill-total"></span></h2>
+      <div class="pbody">
+        <form class="addrow" id="bill-form">
+          <input type="text" id="bill-name" placeholder="Bill" autocomplete="off">
+          <input type="number" id="bill-amt" placeholder="$" step="0.01" min="0">
+          <input type="date" id="bill-due">
+          <button type="submit" class="btn">Add</button>
+        </form>
+        <ul class="list" id="bill-list"></ul>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<!-- Bottom banner: world clocks with city weather (phones fold it into a panel at the end of the stack) -->
+<header class="banner">
+  <div class="clocks" id="clocks"></div>
+</header>
+
+<!-- Taskbar: music player | app dock | ambient sounds (angelOS bottom row) -->
+<footer class="taskbar">
+
+  <div class="seg glass music-seg" id="musicWidget">
+    <div class="music-row">
+      <div class="music-eq" id="musicEq"><span></span><span></span><span></span><span></span></div>
+      <div class="music-track" id="musicTrackLabel">Loading&#8230;</div>
+      <div class="music-times"><span id="musicTimeNow">0:00</span> / <span id="musicTimeTotal">0:00</span></div>
+      <button class="music-expand-btn" id="musicExpandBtn" type="button" title="Playlist">&#x25B4;</button>
+    </div>
+    <div class="music-row">
+      <button class="music-ctrl music-ctrl-toggle" id="musicShuffleBtn" type="button" aria-label="Shuffle">&#x21C4;</button>
+      <button class="music-ctrl music-ctrl-side" id="musicPrevBtn" type="button" aria-label="Previous track">&#x25C4;&#x25C4;</button>
+      <button class="music-ctrl music-ctrl-play" id="musicPlayBtn" type="button" aria-label="Play">&#x25BA;</button>
+      <button class="music-ctrl music-ctrl-side" id="musicNextBtn" type="button" aria-label="Next track">&#x25BA;&#x25BA;</button>
+      <button class="music-ctrl music-ctrl-toggle" id="musicRepeatBtn" type="button" aria-label="Repeat">&#x21BB;</button>
+      <input type="range" class="slider music-seek-slider" id="musicSeek" min="0" max="1000" value="0" aria-label="Seek">
+      <span class="vol-glyph">&#x25C2;))</span>
+      <input type="range" class="slider music-volume-slider" id="musicVolume" min="0" max="100" value="80" aria-label="Music volume">
+    </div>
+    <div class="playlist glass" id="playlist"></div>
+    <audio id="bgAudio" preload="metadata"></audio>
+  </div>
+
+  <nav class="seg glass dock">
+    <a class="dock-icon" href="/" title="Home">
+      <span class="tile"><span class="glyph">&#x2302;</span></span><span>Home</span>
+    </a>
+    <button class="dock-icon" type="button" title="Digit Dash" data-win-id="win-digitdash" data-win-title="Digit Dash" data-win-glyph="&#x25C8;" data-win-url="https://1333covenant.com/digitdash">
+      <span class="tile"><span class="glyph">&#x25C8;</span></span><span>Digit Dash</span>
+    </button>
+    <button class="dock-icon" type="button" title="Diet App" data-win-id="win-diet" data-win-title="Diet App" data-win-glyph="&#x271A;" data-win-url="https://1333covenant.com/diet">
+      <span class="tile"><span class="glyph">&#x271A;</span></span><span>Diet</span>
+    </button>
+    <button class="dock-icon" type="button" title="Mindsaver" data-win-id="win-mindsaver" data-win-title="Mindsaver" data-win-glyph="&#x25C6;" data-win-url="https://1333covenant.com/mindsaver/welcome">
+      <span class="tile"><span class="glyph">&#x25C6;</span></span><span>Mindsaver</span>
+    </button>
+    <button class="dock-icon" type="button" title="Gallery" data-win-id="win-gallery" data-win-title="Gallery" data-win-glyph="&#x25A3;" data-win-url="https://1333covenant.com/new%20gallery/index.html">
+      <span class="tile"><span class="glyph">&#x25A3;</span></span><span>Gallery</span>
+    </button>
+    <button class="dock-icon" type="button" title="Bible Study" data-win-id="win-bible" data-win-title="Bible Study" data-win-glyph="&#x2727;" data-win-url="https://1333covenant.com/biblestudy">
+      <span class="tile"><span class="glyph">&#x2727;</span></span><span>Bible</span>
+    </button>
+    <button class="dock-icon" type="button" title="University" data-win-id="win-university" data-win-title="University" data-win-glyph="&#x25CE;" data-win-url="https://1333covenant.com/1333university">
+      <span class="tile"><span class="glyph">&#x25CE;</span></span><span>University</span>
+    </button>
+    <button class="dock-icon" type="button" title="Terminal" data-win-id="win-terminal" data-win-title="Terminal" data-win-glyph="&#x2630;" data-win-url="https://1333covenant.com/terminal">
+      <span class="tile"><span class="glyph">&#x2630;</span></span><span>Terminal</span>
+    </button>
+    <button class="dock-icon" type="button" data-folder="toolsFolder" title="Tools">
+      <span class="tile"><span class="glyph">&#x25EB;</span></span><span>Tools</span>
+    </button>
+    <button class="dock-icon" type="button" data-folder="linksFolder" title="Links">
+      <span class="tile"><span class="glyph">&#x2748;</span></span><span>Links</span>
+    </button>
+  </nav>
+
+  <div class="seg glass ambient-seg" id="ambientSeg">
+    <div class="ambient-head"><span class="glyph">&#x266B;</span>Ambient sounds
+      <span class="vol-glyph right">&#x25C2;))</span>
+      <input type="range" class="slider ambient-vol" id="ambientVol" min="0" max="100" value="55" aria-label="Ambient volume">
+    </div>
+    <div class="ambient-grid" id="ambientGrid">
+      <button class="ambient-chip" type="button" data-sound="ocean">&#x2248; Ocean</button>
+      <button class="ambient-chip" type="button" data-sound="rain">&#x2237; Rain</button>
+      <button class="ambient-chip" type="button" data-sound="forest">&#x2663; Forest</button>
+      <button class="ambient-chip" type="button" data-sound="skyrim">&#x25C8; Skyrim</button>
+    </div>
+  </div>
+
+</footer>
+
+<!-- Dock folders -->
+<div class="folder" id="toolsFolder">
+  <div class="folder-grid glass">
+    <button class="dock-icon" type="button" id="dockCalculator" title="Calculator">
+      <span class="tile"><span class="glyph">&#x25A6;</span></span><span>Calculator</span>
+    </button>
+    <button class="dock-icon" type="button" id="dockDoodle" title="Doodle Pad">
+      <span class="tile"><span class="glyph">&#x25A8;</span></span><span>Doodle Pad</span>
+    </button>
+    <button class="dock-icon" type="button" id="dockNotepad" title="Notepad">
+      <span class="tile"><span class="glyph">&#x25A4;</span></span><span>Notepad</span>
+    </button>
+  </div>
+</div>
+<div class="folder" id="linksFolder">
+  <div class="folder-grid glass">
+    <a class="dock-icon" href="https://archive.org/" target="_blank" rel="noopener" title="Internet Archive">
+      <span class="tile"><span class="glyph">&#x25A5;</span></span><span>Archive.org</span>
+    </a>
+    <a class="dock-icon" href="https://ribo.zone/" target="_blank" rel="noopener" title="Ribo Zone">
+      <span class="tile"><span class="glyph">&#x2748;</span></span><span>Ribo Zone</span>
+    </a>
+    <a class="dock-icon" href="https://bedr00mz.neocities.org/h0me" target="_blank" rel="noopener" title="bedr00mz">
+      <span class="tile"><span class="glyph">&#x2749;</span></span><span>bedr00mz</span>
+    </a>
+    <a class="dock-icon" href="https://sdaw.neocities.org/" target="_blank" rel="noopener" title="sDAW">
+      <span class="tile"><span class="glyph">&#x266B;</span></span><span>sDAW</span>
+    </a>
+    <a class="dock-icon" href="https://github.com/finnmckenty/NTSCRT" target="_blank" rel="noopener" title="NTSCRT">
+      <span class="tile"><span class="glyph">&#x25A6;</span></span><span>NTSCRT</span>
+    </a>
+    <a class="dock-icon" href="https://battleangelz.com" target="_blank" rel="noopener" title="Battle Angelz">
+      <span class="tile"><span class="glyph">&#x2660;</span></span><span>Battle Angelz</span>
+    </a>
+  </div>
+</div>
+
+<div class="modal" id="settings" hidden>
+  <div class="panel modal-box">
+    <h2 class="ptitle"><span class="glyph">&#x2699;</span>Settings
+      <button type="button" class="icon-btn right" id="settings-close" title="Close">&#x2715;</button>
+    </h2>
+    <h3 class="stitle">Location</h3>
+    <div><span class="set-place" id="set-place"></span><button type="button" class="btn ghost small" id="set-loc">Change</button></div>
+    <h3 class="stitle">Layout</h3>
+    <p class="hint">Drag a panel by its title bar. Resize from any edge or corner.</p>
+    <button type="button" class="btn ghost" id="set-reset">Reset layout</button>
+    <h3 class="stitle">Ambient mode</h3>
+    <label class="check"><input type="checkbox" id="set-ambient"> After 3 idle minutes, fade to a big clock with the music player and ambient sounds</label>
+    <h3 class="stitle">Backup</h3>
+    <p class="hint">Your lists, notes, location and layout are saved in this browser only, until you clear its site data. Export a file to keep a copy or move to another device.</p>
+    <div class="btnrow">
+      <button type="button" class="btn" id="set-export">Export backup</button>
+      <button type="button" class="btn ghost" id="set-import">Import backup</button>
+      <input type="file" id="set-file" accept="application/json,.json" hidden>
+    </div>
+    <div class="hint" id="set-msg">&nbsp;</div>
+  </div>
+</div>
+
+<div class="modal" id="loc-modal" hidden>
+  <div class="panel modal-box">
+    <h2 class="ptitle"><span class="glyph">&#x25CE;</span>Your location
+      <button type="button" class="icon-btn right" id="loc-close" title="Close">&#x2715;</button>
+    </h2>
+    <form id="loc-form">
+      <label class="field" for="loc-input">ZIP code or city</label>
+      <div class="loc-row">
+        <input type="text" id="loc-input" placeholder="e.g. 15642 or Pittsburgh" autocomplete="postal-code">
+        <button type="submit" class="btn">Set</button>
+      </div>
+    </form>
+    <p class="hint" id="loc-msg">&nbsp;</p>
+    <button type="button" class="btn ghost" id="loc-geo">Use my current location</button>
+  </div>
+</div>
+
+<script src="moon-calc.js"></script>
+<script src="vendor/gridstack-all.js"></script>
+<script src="angelhub.js?v=6"></script>
+<script src="angel.js?v=2"></script>
+</body>
+</html>
