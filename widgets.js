@@ -1,14 +1,15 @@
-/* angelHUB (public) - angelOS features (bubbles, music, ambient sounds, markets, scripture,
-   glass app windows, dock folders, calculator, doodle pad, notepad, ambient mode).
-   World clock, moon, sunrise/sunset, to-do and sticky notes live in angelhub.js. */
+/* Hub - widgets: bubbles, music, ambient sounds, markets, daily verse, glass app windows,
+   dock folders, calculator, doodle pad, notepad, ambient mode. World clock, moon,
+   sunrise/sunset, to-do and sticky notes live in hub.js. Music and ambient sounds come
+   from the visitor's own settings (HUB.cfg); none ship with the app. */
 
 // ── VOLUME (shared by the music player and ambient sounds) ─────────────────
 // iOS ignores media.volume, so both players route through a Web Audio gain node.
 // An AudioContext can only start inside a tap, so it is created (or woken after
 // iOS suspends it) on the first click / touch / key, and every player is wired then.
-var AHUB_AUDIO = { ctx: null, routes: [] };
-function ahubWire(route) {
-  var ctx = AHUB_AUDIO.ctx;
+var HUB_AUDIO = { ctx: null, routes: [] };
+function hubWire(route) {
+  var ctx = HUB_AUDIO.ctx;
   if (!ctx || route.gain) return;
   try {
     var g = ctx.createGain();
@@ -19,22 +20,22 @@ function ahubWire(route) {
     route.gain = g;
   } catch (e) {}
 }
-function ahubUnlock() {
+function hubUnlock() {
   var AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
-  if (!AHUB_AUDIO.ctx) { try { AHUB_AUDIO.ctx = new AC(); } catch (e) { return; } }
-  if (AHUB_AUDIO.ctx.state !== 'running') AHUB_AUDIO.ctx.resume();
-  AHUB_AUDIO.routes.forEach(ahubWire);
+  if (!HUB_AUDIO.ctx) { try { HUB_AUDIO.ctx = new AC(); } catch (e) { return; } }
+  if (HUB_AUDIO.ctx.state !== 'running') HUB_AUDIO.ctx.resume();
+  HUB_AUDIO.routes.forEach(hubWire);
 }
 ['click', 'touchend', 'keydown'].forEach(function (evt) {
-  document.addEventListener(evt, ahubUnlock, true);
+  document.addEventListener(evt, hubUnlock, true);
 });
 // Returns a setter for this element's level (0-1). Falls back to media.volume
 // until the gain node exists, or for good where Web Audio is missing.
-function ahubVolume(audio) {
+function hubVolume(audio) {
   var route = { audio: audio, gain: null, level: 1 };
-  AHUB_AUDIO.routes.push(route);
-  ahubWire(route);
+  HUB_AUDIO.routes.push(route);
+  hubWire(route);
   return function (v) {
     route.level = v;
     if (route.gain) route.gain.gain.value = v; else audio.volume = v;
@@ -60,23 +61,13 @@ function ahubVolume(audio) {
 })();
 
 // ── MUSIC PLAYER (with playlist) ────────────────────────────────────────
-// Your music. Put audio files next to the page (same origin, so the volume
-// slider's Web Audio routing works) and list them here in play order, e.g.
-//   { label: 'Artist - Song', src: 'media/songs/song.mp3' },
-var PLAYLIST = [
-];
+// The visitor's own tracks, from setup. Empty by default: no music ships with the app.
+var PLAYLIST = HUB.cfg.playlist;
 
 // PLAYLIST keeps its authored order on screen; ORDER is the sequence actually played.
 var ORDER = [];
 var SHUFFLE_ON = true;
 var REPEAT_MODE = 0;     // 0 = off, 1 = repeat all, 2 = repeat one
-
-function plInTheLight() {
-  for (var k = 0; k < PLAYLIST.length; k++) {
-    if (/in the light/i.test(PLAYLIST[k].label)) return k;
-  }
-  return -1;
-}
 
 function buildOrder(pinIndex) {
   var idx = [];
@@ -93,9 +84,10 @@ function buildOrder(pinIndex) {
   }
   ORDER = idx;
 }
-buildOrder(plInTheLight());
+buildOrder(-1);
 
 (function () {
+  if (!PLAYLIST.length) { document.getElementById('musicWidget').hidden = true; return; }
   var btn = document.getElementById('musicPlayBtn');
   var prevBtn = document.getElementById('musicPrevBtn');
   var nextBtn = document.getElementById('musicNextBtn');
@@ -111,11 +103,6 @@ buildOrder(plInTheLight());
   var timeNowEl = document.getElementById('musicTimeNow');
   var timeTotalEl = document.getElementById('musicTimeTotal');
   if (!btn || !audio) return;
-  if (!PLAYLIST.length) {
-    var empty = document.getElementById('musicTrackLabel');
-    if (empty) empty.textContent = 'Add songs to PLAYLIST in angel.js';
-    return;
-  }
 
   var currentIndex = 0;
   var seeking = false;
@@ -260,7 +247,7 @@ buildOrder(plInTheLight());
   });
 
   var volEl = document.getElementById('musicVolume');
-  var setVol = ahubVolume(audio);
+  var setVol = hubVolume(audio);
   var level = volEl ? (parseFloat(volEl.value) || 0) / 100 : 1;
   function applyVol(v) {
     level = Math.max(0, Math.min(1, v));
@@ -314,13 +301,10 @@ buildOrder(plInTheLight());
   var volEl = document.getElementById('ambientVol');
   if (!grid) return;
 
-  var SOUNDS = {
-    // looped ambience files you supply (not included in this repo)
-    ocean: 'media/ambient/ocean.mp3',
-    rain: 'media/ambient/rain.mp3',
-    forest: 'media/ambient/forest.mp3',
-    skyrim: 'media/ambient/rain-2.mp3'
-  };
+  // Looping sounds from setup (chips are built by setup.js as s0, s1...). None ship with the app.
+  var SOUNDS = {};
+  HUB.cfg.ambient.forEach(function (s, i) { SOUNDS['s' + i] = s.src; });
+  if (!HUB.cfg.ambient.length) { document.getElementById('ambientSeg').hidden = true; return; }
   var audio = null, activeName = null, setVol = null;
 
   function vol() { return volEl ? (parseFloat(volEl.value) || 0) / 100 : 0.55; }
@@ -329,7 +313,7 @@ buildOrder(plInTheLight());
     audio = new Audio();
     audio.loop = true;
     audio.preload = 'none';
-    setVol = ahubVolume(audio);
+    setVol = hubVolume(audio);
     setVol(vol());
     return audio;
   }
@@ -355,8 +339,8 @@ buildOrder(plInTheLight());
   if (volEl) volEl.addEventListener('input', function () { if (setVol) setVol(vol()); });
 })();
 
-// ── MARKETS (Dow / Nasdaq via the site proxy, BTC / ETH / SOL via CoinGecko) ─
-// Refreshed every 8 h, the same rate limit angelOS uses.
+// ── MARKETS (BTC / ETH / SOL via CoinGecko's free public API) ──────────
+// Only runs when the Markets panel is switched on in setup. Refreshed every 8 h.
 var MARKETS_REFRESH_MS = 8 * 60 * 60 * 1000;
 
 (function () {
@@ -378,21 +362,8 @@ var MARKETS_REFRESH_MS = 8 * 60 * 60 * 1000;
     });
   }
 
-  // Dow / Nasdaq need a small server-side proxy (stock APIs block browsers).
-  // Point this at one returning { updated, dow: {price, pct, change}, nasdaq: {...} }.
-  // Left empty, those two tiles read "unavailable"; the crypto tiles still work.
-  var MARKETS_API = '';
+  if (!document.getElementById('btcPrice')) return;
   function loadMarkets() {
-    if (!MARKETS_API) { fail(['dow', 'nasdaq']); return; }
-    fetch(MARKETS_API).then(function (r) {
-      if (!r.ok) throw new Error('bad response');
-      return r.json();
-    }).then(function (data) {
-      var when = 'Updated ' + new Date(data.updated).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-      paint('dow', data.dow.price, data.dow.pct, (data.dow.change >= 0 ? '+' : '') + data.dow.change.toFixed(2) + ' \u00B7 ' + when);
-      paint('nasdaq', data.nasdaq.price, data.nasdaq.pct, (data.nasdaq.change >= 0 ? '+' : '') + data.nasdaq.change.toFixed(2) + ' \u00B7 ' + when);
-    }).catch(function () { fail(['dow', 'nasdaq']); });
-
     fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true')
       .then(function (r) {
         if (!r.ok) throw new Error('bad response');
@@ -636,12 +607,12 @@ function openWindow(opts) {
     var ta = document.createElement('textarea');
     ta.className = 'notepad-area';
     ta.placeholder = 'Start typing...';
-    try { ta.value = localStorage.getItem('angelos-notepad') || ''; } catch (e) {}
+    try { ta.value = localStorage.getItem('hub_notepad') || ''; } catch (e) {}
     var saveTimer;
     ta.addEventListener('input', function () {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(function () {
-        try { localStorage.setItem('angelos-notepad', ta.value); } catch (e) {}
+        try { localStorage.setItem('hub_notepad', ta.value); } catch (e) {}
       }, 400);
     });
     body.appendChild(ta);
@@ -745,7 +716,7 @@ function _calcDisplay() {
   var trigger = document.getElementById('dockDoodle');
   if (!trigger) return;
   var COLORS = ['#FFFFFF', '#4DD0C4', '#C9B6F5', '#FFB06B', '#8FE3C0', '#00E5FF', '#FF5FD8'];
-  var STORE_KEY = 'angelos-doodle';
+  var STORE_KEY = 'hub_doodle';
 
   trigger.addEventListener('click', function () {
     var existing = document.getElementById('win-doodle');
@@ -850,12 +821,12 @@ function _calcDisplay() {
     .filter(Boolean)
     .map(function (el) { return { el: el, parent: el.parentNode, next: el.nextSibling }; });
 
-  function enabled() { try { return localStorage.getItem('ahub_ambient') !== 'off'; } catch (e) { return true; } }
+  function enabled() { try { return localStorage.getItem('hub_ambient') !== 'off'; } catch (e) { return true; } }
   function isAmbient() { return document.body.classList.contains('ambient-mode'); }
   function armIdleTimer() { clearTimeout(idleTimer); idleTimer = setTimeout(enterAmbient, IDLE_MS); }
 
   function enterAmbient() {
-    if (isAmbient() || !enabled() || !document.getElementById('settings').hidden || !document.getElementById('loc-modal').hidden) return;
+    if (isAmbient() || !enabled() || !document.getElementById('settings').hidden || !document.getElementById('loc-modal').hidden || !document.getElementById('wizard').hidden) return;
     document.body.classList.add('ambient-mode');
 
     var overlay = document.createElement('div');
@@ -901,7 +872,7 @@ function _calcDisplay() {
   if (box) {
     box.checked = enabled();
     box.addEventListener('change', function () {
-      try { localStorage.setItem('ahub_ambient', box.checked ? 'on' : 'off'); } catch (e) {}
+      try { localStorage.setItem('hub_ambient', box.checked ? 'on' : 'off'); } catch (e) {}
     });
   }
   armIdleTimer();

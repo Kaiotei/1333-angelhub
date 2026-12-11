@@ -1,44 +1,42 @@
-# angelHUB
+# Hub
 
-A personal start page: draggable glass panels with clocks, weather, moon, lists, notes, music and a dock of apps.
+Your own start page. Weather, moon, clocks, lists and notes in one place.
 
-**Live demo:** https://kaiotei.github.io/1333-angelhub/
+Part of the [1333 TD&R](https://1333covenant.com/tdr/) app collection from 13 &lt;33 Covenant. Free and open source.
 
-Built by [Kaiotei](https://github.com/Kaiotei) for [13 <33 Covenant](https://1333covenant.com) and released as one of its open-source apps.
+**[Download the latest version (.zip)](https://github.com/Kaiotei/1333-angelhub/releases/latest/download/1333-angelhub.zip)** | [Live demo](https://1333covenant.com/angelhub/)
 
-## Features
+## What it does
 
-- World clocks with city weather, local weather, moon phase, sunrise and sunset, holidays.
-- To-do and bills lists, sticky notes, a notepad, a calculator and a doodle pad.
-- Music player and looped ambient sounds; volume goes through Web Audio so it works on iOS.
-- Dock that opens apps in draggable windows; idle "ambient mode" with a big clock.
-- Layout on a 24-column Gridstack grid, saved per visitor. Phones get a locked single-column stack.
-- Everything is stored in localStorage; settings can be exported and imported.
+- Opens to your local weather, the moon phase and clocks for the cities you care about.
+- Keeps your to-do list, bills and sticky notes, saved on your own device.
+- A dock of the sites and apps you use most, plus music and ambient sounds.
 
-## Run it
+## What you set up
 
-```sh
-python -m http.server 8000
-# then open http://localhost:8000/
-```
-It uses ES modules, so it has to be served; opening the file directly will not work.
+- Your name, or a name for your hub
+- Your town, for weather and moon times
+- The sites and apps you open most
+- A colour and background you like
 
-## Make it yours
+## Where it runs
 
-- **Music:** add files (same origin) and list them in `PLAYLIST` in `angel.js`.
-- **Ambient sounds:** the `SOUNDS` map in `angel.js` (`media/ambient/*.mp3`).
-- **Background video:** uncomment the `<video>` at the top of `index.html`.
-- **Dow / Nasdaq tiles:** need a small server proxy; set `MARKETS_API` in `angel.js`. Crypto tiles call CoinGecko directly.
-- **Dock and folders:** plain markup in `index.html`.
+- **Web**: Upload the folder to any static host and it runs at your own web address.
+- **Android**: Open your hosted copy in Chrome and add it to your home screen to install it as an app.
+- **Desktop**: Open your hosted copy in Chrome or Edge and install it as an app. Packaged Windows, Mac and Linux builds come with setup.
 
-No music, ambient audio or background video is included.
+## Get started
 
-**Stack:** Vanilla JS, Gridstack (MIT, bundled in `vendor/`), Open-Meteo and NWS weather, CoinGecko.
+1. Download the zip and unzip it.
+2. Open `START-HERE.html` in your browser and follow the steps.
+3. Put the folder on any static host (Neocities, GitHub Pages, Netlify and so on).
+
+Rather not do it yourself? [Request setup](https://1333covenant.com/tdr/#app-hub) and we will set it up for you.
+
+## Privacy
+
+**Stays on your device.** What you type or edit is saved in your own browser or computer. Nothing about you is stored on our servers.
 
 ## License
 
-[AGPL-3.0](LICENSE). You can use, change and build on this. If you run a modified version for others over a network, you must share its source under the same license. Keep the credit to 13 <33 Covenant.
-
-## More from 13 <33 Covenant
-
-[1333-island-world](https://github.com/Kaiotei/1333-island-world) · [1333-changing-room](https://github.com/Kaiotei/1333-changing-room) · [1333-whole-armor](https://github.com/Kaiotei/1333-whole-armor) · [1333-globe](https://github.com/Kaiotei/1333-globe) · [1333-jacobs-ladder](https://github.com/Kaiotei/1333-jacobs-ladder) · [1333-bible-study](https://github.com/Kaiotei/1333-bible-study) · [1333-moon-calendar](https://github.com/Kaiotei/1333-moon-calendar) · [1333-guestbook](https://github.com/Kaiotei/1333-guestbook) · [1333-chat-widget](https://github.com/Kaiotei/1333-chat-widget) · [1333-contrast-check](https://github.com/Kaiotei/1333-contrast-check)
+Code: MIT, see `LICENSE`. Images and artwork: all rights reserved, see `ASSETS-LICENSE.txt`. Third-party parts: see `THIRD-PARTY.txt`.

@@ -1,7 +1,8 @@
-/* angelHUB - angelOS (beach video, aero glass, bubbles, Outfit, turquoise/lavender/orange/seafoam)
-   merged with HUB (dark high-contrast HUD, neon cyan/magenta/lime, Chakra Petch + JetBrains Mono). */
+/* Hub - aero glass, bubbles and light trails (Outfit, turquoise/lavender/orange/seafoam)
+   with a dark high-contrast HUD (neon cyan/magenta/lime, Chakra Petch + JetBrains Mono).
+   Template-only rules (backgrounds, setup wizard) are at the end of this file. */
 :root {
-  /* angelOS */
+  /* glass + pastel */
   --aqua: #4DD0C4;
   --aqua-deep: #2FB8AC;
   --lav: #C9B6F5;
@@ -44,7 +45,7 @@ body {
 }
 
 /* ---- Backdrop --------------------------------------------------------- */
-.bg-video { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; }
+.bg-media, .bg-media > * { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; }
 .bg-wash {
   position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background:
@@ -84,7 +85,7 @@ body {
 
 .banner, .grid-stack, .taskbar { position: relative; z-index: 5; }
 
-/* ---- Glass primitive (angelOS gloss + HUB dark fill for contrast) ----- */
+/* ---- Glass primitive (gloss + dark fill for contrast) ----- */
 .glass, .panel {
   position: relative;
   background:
@@ -361,7 +362,7 @@ input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--aqua); cur
 .mo-btn:hover { border-color: var(--aqua); }
 .empty { color: var(--dim); font-size: 12px; padding: 6px 0; }
 
-/* ---- Quick notes (angelOS sticky tints, HUB neon edge) ---------------- */
+/* ---- Quick notes (sticky tints, neon edge) ---------------- */
 .note-grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows: minmax(110px, 1fr); gap: 8px; }
 .note {
   --nc: var(--aqua);
@@ -598,3 +599,39 @@ body.ambient-mode .bg-wash {
   .p-clocks .zone { padding: 3px 6px; }
   .folder { bottom: 20px; }
 }
+
+/* ==== Template additions ================================================ */
+/* Background presets (setup.js puts bg-<preset> on body). The wash, grid lines,
+   light trails and bubbles sit over whichever one is chosen, as they did over the video. */
+body.bg-aurora { background: linear-gradient(160deg, #0b2a3a 0%, #13234a 48%, #2a1a44 100%) fixed; }
+body.bg-ocean { background: linear-gradient(170deg, #06343c 0%, #0a4a5a 45%, #0b2236 100%) fixed; }
+body.bg-dusk { background: linear-gradient(165deg, #2a1a44 0%, #4a2340 50%, #3a2a1c 100%) fixed; }
+body.bg-plain { background: #061018; }
+body.bg-plain .wisp, body.bg-plain .bubbles { display: none; }
+body.no-clocks .banner { display: none; }
+
+/* Setup wizard */
+.wiz-box { width: min(520px, 100%); }
+.wiz-dots { display: flex; gap: 6px; margin: -4px 0 14px; }
+.wiz-dots i { height: 4px; flex: 1; border-radius: 4px; background: rgba(255, 255, 255, 0.14); }
+.wiz-dots i.on { background: var(--aqua); }
+.wiz-q { font: 700 20px/1.25 var(--f-display); letter-spacing: -0.01em; margin: 0 0 2px; }
+.wiz-step .field { margin-top: 14px; }
+.wiz-step > input[type=text], .wiz-step textarea { width: 100%; margin-top: 6px; }
+.wiz-step .stitle { margin-top: 16px; }
+#wiz-geo { margin-top: 8px; }
+.wiz-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px 12px; }
+.wiz-checks .check { align-items: center; font-size: 13px; }
+.wiz-checks input[type=radio] { accent-color: var(--aqua); margin: 0; }
+.wiz-link { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 6px; margin-bottom: 6px; }
+.wiz-link input { min-width: 0; }
+.wiz-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.wiz-swatches label { position: relative; cursor: pointer; }
+.wiz-swatches input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.wiz-swatches span { display: block; width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.25); }
+.wiz-swatches input:checked + span { border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25); }
+.wiz-swatches input:focus-visible + span { outline: 2px solid #fff; outline-offset: 3px; }
+#wiz-bg-url { width: 100%; margin-top: 8px; }
+.wiz-err { color: var(--orange); min-height: 1.4em; }
+.wiz-nav { align-items: center; margin-top: 4px; }
+.wiz-gap { flex: 1; }

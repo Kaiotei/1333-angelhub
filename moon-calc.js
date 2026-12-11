@@ -250,7 +250,7 @@
     return out.slice(0, count);
   }
 
-  root.CovenantMoon = {
+  root.HubMoon = {
     dateToJD: dateToJD,
     jdToDate: jdToDate,
     jdeOfPhase: jdeOfPhase,

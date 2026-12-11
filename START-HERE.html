@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Start here | Hub</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'">
+<style>
+  :root { --bg: #061018; --panel: #0b1a26; --line: rgba(143, 227, 220, 0.24); --text: #ffffff; --dim: #c3d3e0; --aqua: #4DD0C4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 0 16px; background: var(--bg); color: var(--text); font: 16px/1.65 'Segoe UI', Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 0 64px; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; }
+  h2 { font-size: 22px; margin: 44px 0 10px; padding-top: 20px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 22px 0 6px; color: var(--aqua); }
+  p, li { color: var(--dim); }
+  b, strong { color: var(--text); }
+  a { color: var(--aqua); }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  .lead { font-size: 18px; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 18px 0; }
+  code { font: 14px Consolas, 'Courier New', monospace; background: rgba(255, 255, 255, 0.08); padding: 1px 6px; border-radius: 5px; color: var(--text); }
+  img { width: 72px; height: 72px; border-radius: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon-192.png" alt="">
+  <h1>Your Hub: start here</h1>
+  <p class="lead">Hub is your own start page. It shows your weather, the moon, clocks, a to-do list, bills, notes, your favourite sites and your music. The first time you open it, it asks a few questions and sets itself up for you.</p>
+
+  <div class="box">
+    <p><b>Your details never go into these files.</b> What you type during setup is saved in your own browser, on your own device. Nothing about you is stored online.</p>
+  </div>
+
+  <h2>1. Try it</h2>
+  <p>Open <b>index.html</b> from wherever your Hub is hosted, or use the copy we set up for you. Answer the four setup questions. You can change any answer later from <b>Settings</b> (the gear in the top panel), then <b>Run setup again</b>.</p>
+
+  <h2>2. Put it online for free</h2>
+  <p>A temporary address lets you use your Hub from any device in a few minutes. Any one of these works:</p>
+  <h3>Netlify Drop (easiest)</h3>
+  <ol>
+    <li>Go to <a href="https://app.netlify.com/drop" rel="noopener">app.netlify.com/drop</a>.</li>
+    <li>Drag this whole folder onto the page.</li>
+    <li>You get an address like <code>something.netlify.app</code>. Create a free account to keep it.</li>
+  </ol>
+  <h3>Cloudflare Pages</h3>
+  <ol>
+    <li>Make a free account at <a href="https://pages.cloudflare.com" rel="noopener">pages.cloudflare.com</a>.</li>
+    <li>Create a project, choose <b>Direct upload</b>, and upload this folder.</li>
+    <li>You get an address like <code>yourhub.pages.dev</code>.</li>
+  </ol>
+  <h3>Neocities</h3>
+  <ol>
+    <li>Make an account at <a href="https://neocities.org" rel="noopener">neocities.org</a>.</li>
+    <li>Upload the files in this folder, keeping the <code>vendor</code> folder as a folder.</li>
+    <li>Your address is <code>yourname.neocities.org</code>.</li>
+  </ol>
+
+  <h2>3. Use your own web address</h2>
+  <ol>
+    <li>Buy a domain (your own address, like <code>yourname.com</code>) from a registrar such as Cloudflare, Namecheap or Porkbun. Most cost $10 to $15 a year.</li>
+    <li>In your host's settings, find <b>Domains</b> or <b>Custom domain</b> and add it.</li>
+    <li>Follow the host's instructions to point the domain at it. Usually that means copying one or two records into the registrar's DNS page.</li>
+    <li>The padlock (HTTPS) turns on by itself within a few minutes to a few hours.</li>
+  </ol>
+  <p>Stuck? This is part of your setup help. Contact us and we'll do it with you.</p>
+
+  <h2>4. Put it on your phone</h2>
+  <ul>
+    <li><b>Android:</b> open your Hub's address in Chrome, tap the menu (three dots), then <b>Install app</b> or <b>Add to Home screen</b>. It opens like any other app.</li>
+    <li><b>iPhone:</b> open it in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
+  </ul>
+
+  <h2>5. Put it on your computer</h2>
+  <ul>
+    <li><b>Quickest:</b> open your Hub's address in Chrome or Edge, then choose <b>Install</b> from the address bar or the menu. It gets its own window and icon.</li>
+    <li><b>Desktop app:</b> a downloadable installer (.exe for Windows, plus Mac and Linux) that works without the internet. Ask us for it.</li>
+  </ul>
+
+  <h2>Where your information lives</h2>
+  <ul>
+    <li>Your setup, lists, notes, bills, location and layout are saved <b>in this browser on this device</b>. Each phone or computer keeps its own copy.</li>
+    <li>To move everything to another device, open <b>Settings</b>, choose <b>Export backup</b>, then <b>Import backup</b> on the other device.</li>
+    <li>Clearing your browser's site data erases your Hub. Export a backup first.</li>
+  </ul>
+  <h3>What the Hub talks to</h3>
+  <ul>
+    <li><b>Open-Meteo</b> for weather, air quality and place names. It receives your town's map coordinates, nothing else.</li>
+    <li><b>US National Weather Service</b> for weather alerts (US only), with the same coordinates.</li>
+    <li><b>Zippopotam.us</b> to turn a US ZIP code into a place, only when you type one.</li>
+    <li><b>CoinGecko</b> for crypto prices, only if you turned that panel on.</li>
+    <li><b>Google Fonts</b> for the lettering.</li>
+  </ul>
+  <p>None of them receive your name, your links, your notes or your lists. There are no ads and no tracking.</p>
+
+  <h2>Getting help</h2>
+  <p>This is a free download and comes without support. Want it set up for you? Request setup at <a href="https://1333covenant.com/tdr/" rel="noopener">1333covenant.com/tdr</a>.</p>
+</main>
+</body>
+</html>

@@ -2,23 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>angelHUB | 1333 Covenant</title>
-<meta name="description" content="angelHUB by 1333 Covenant - a personal start page with local weather, moon phase, world clocks, to-do and bills lists, sticky notes, music and ambient sounds.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hub</title>
+<meta name="description" content="A personal start page with local weather, moon phase, world clocks, to-do and bills lists, sticky notes, music and ambient sounds.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#061018">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https://api.open-meteo.com https://air-quality-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gov https://api.zippopotam.us https://api.coingecko.com ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/gridstack.min.css">
-<link rel="stylesheet" href="angelhub.css?v=5">
+<link rel="stylesheet" href="hub.css?v=1">
 </head>
 <body>
 
-<!-- angelOS backdrop: beach video, colour wash, light trails, rising bubbles; HUB grid lines over it -->
-<!-- Optional background video: drop a loop in and point src at it.
-<video class="bg-video" autoplay muted loop playsinline>
-  <source src="media/background.mp4" type="video/mp4">
-</video>
--->
+<!-- Backdrop: the visitor's chosen preset or their own image/video (setup.js), colour wash, light trails, rising bubbles, grid lines -->
+<div class="bg-media" id="bg-media"></div>
 <div class="bg-wash"></div>
 <div class="bg-grid"></div>
 <div class="wisp w1"><svg viewBox="0 0 800 220" preserveAspectRatio="none"><path d="M0,140 C200,40 400,200 600,90 C700,40 780,80 800,60" fill="none" stroke="url(#g1)" stroke-width="6" stroke-linecap="round"/><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#C9B6F5" stop-opacity="0"/><stop offset="45%" stop-color="#C9B6F5" stop-opacity="0.55"/><stop offset="100%" stop-color="#4DD0C4" stop-opacity="0"/></linearGradient></defs></svg></div>
@@ -32,7 +34,7 @@
 
   <div class="grid-stack-item" gs-id="today" gs-x="0" gs-y="0" gs-w="5" gs-h="2" gs-min-w="3" gs-min-h="2">
     <section class="grid-stack-item-content panel p-clock">
-      <h2 class="ptitle"><span class="brand-dot"></span>angelHUB <span class="psub" id="tb-greet"></span>
+      <h2 class="ptitle"><span class="brand-dot"></span><span id="hub-name">Hub</span> <span class="psub" id="tb-greet"></span>
         <button type="button" class="icon-btn right" id="settings-open" title="Settings">&#x2699;</button>
       </h2>
       <div class="pbody">
@@ -201,16 +203,6 @@
     <section class="grid-stack-item-content panel p-mkt">
       <h2 class="ptitle"><span class="glyph">&#x25C6;</span>Markets</h2>
       <div class="pbody markets">
-        <a class="zone mkt" href="https://finance.yahoo.com/quote/%5EDJI/" target="_blank" rel="noopener">
-          <div class="zone-city"><span>Dow Jones</span><span class="mkt-glyph">&#x25C6;</span></div>
-          <div class="zone-time" id="dowPrice">&hellip;</div>
-          <div class="zone-day mkt-change" id="dowChange">&nbsp;</div>
-        </a>
-        <a class="zone mkt" href="https://finance.yahoo.com/quote/%5EIXIC/" target="_blank" rel="noopener">
-          <div class="zone-city"><span>Nasdaq</span><span class="mkt-glyph">&#x25C6;</span></div>
-          <div class="zone-time" id="nasdaqPrice">&hellip;</div>
-          <div class="zone-day mkt-change" id="nasdaqChange">&nbsp;</div>
-        </a>
         <a class="zone mkt" href="https://www.coingecko.com/en/coins/bitcoin" target="_blank" rel="noopener">
           <div class="zone-city"><span>BTC</span><span class="mkt-glyph">&#x25C6;</span></div>
           <div class="zone-time" id="btcPrice">&hellip;</div>
@@ -252,7 +244,7 @@
   <div class="clocks" id="clocks"></div>
 </header>
 
-<!-- Taskbar: music player | app dock | ambient sounds (angelOS bottom row) -->
+<!-- Taskbar: music player | app dock | ambient sounds -->
 <footer class="taskbar">
 
   <div class="seg glass music-seg" id="musicWidget">
@@ -277,35 +269,9 @@
   </div>
 
   <nav class="seg glass dock">
-    <a class="dock-icon" href="/" title="Home">
-      <span class="tile"><span class="glyph">&#x2302;</span></span><span>Home</span>
-    </a>
-    <button class="dock-icon" type="button" title="Digit Dash" data-win-id="win-digitdash" data-win-title="Digit Dash" data-win-glyph="&#x25C8;" data-win-url="https://1333covenant.com/digitdash">
-      <span class="tile"><span class="glyph">&#x25C8;</span></span><span>Digit Dash</span>
-    </button>
-    <button class="dock-icon" type="button" title="Diet App" data-win-id="win-diet" data-win-title="Diet App" data-win-glyph="&#x271A;" data-win-url="https://1333covenant.com/diet">
-      <span class="tile"><span class="glyph">&#x271A;</span></span><span>Diet</span>
-    </button>
-    <button class="dock-icon" type="button" title="Mindsaver" data-win-id="win-mindsaver" data-win-title="Mindsaver" data-win-glyph="&#x25C6;" data-win-url="https://1333covenant.com/mindsaver/welcome">
-      <span class="tile"><span class="glyph">&#x25C6;</span></span><span>Mindsaver</span>
-    </button>
-    <button class="dock-icon" type="button" title="Gallery" data-win-id="win-gallery" data-win-title="Gallery" data-win-glyph="&#x25A3;" data-win-url="https://1333covenant.com/new%20gallery/index.html">
-      <span class="tile"><span class="glyph">&#x25A3;</span></span><span>Gallery</span>
-    </button>
-    <button class="dock-icon" type="button" title="Bible Study" data-win-id="win-bible" data-win-title="Bible Study" data-win-glyph="&#x2727;" data-win-url="https://1333covenant.com/biblestudy">
-      <span class="tile"><span class="glyph">&#x2727;</span></span><span>Bible</span>
-    </button>
-    <button class="dock-icon" type="button" title="University" data-win-id="win-university" data-win-title="University" data-win-glyph="&#x25CE;" data-win-url="https://1333covenant.com/1333university">
-      <span class="tile"><span class="glyph">&#x25CE;</span></span><span>University</span>
-    </button>
-    <button class="dock-icon" type="button" title="Terminal" data-win-id="win-terminal" data-win-title="Terminal" data-win-glyph="&#x2630;" data-win-url="https://1333covenant.com/terminal">
-      <span class="tile"><span class="glyph">&#x2630;</span></span><span>Terminal</span>
-    </button>
-    <button class="dock-icon" type="button" data-folder="toolsFolder" title="Tools">
+    <!-- the visitor's own links are added here by setup.js -->
+    <button class="dock-icon" type="button" data-folder="toolsFolder" title="Tools" id="dock-tools">
       <span class="tile"><span class="glyph">&#x25EB;</span></span><span>Tools</span>
-    </button>
-    <button class="dock-icon" type="button" data-folder="linksFolder" title="Links">
-      <span class="tile"><span class="glyph">&#x2748;</span></span><span>Links</span>
     </button>
   </nav>
 
@@ -314,12 +280,7 @@
       <span class="vol-glyph right">&#x25C2;))</span>
       <input type="range" class="slider ambient-vol" id="ambientVol" min="0" max="100" value="55" aria-label="Ambient volume">
     </div>
-    <div class="ambient-grid" id="ambientGrid">
-      <button class="ambient-chip" type="button" data-sound="ocean">&#x2248; Ocean</button>
-      <button class="ambient-chip" type="button" data-sound="rain">&#x2237; Rain</button>
-      <button class="ambient-chip" type="button" data-sound="forest">&#x2663; Forest</button>
-      <button class="ambient-chip" type="button" data-sound="skyrim">&#x25C8; Skyrim</button>
-    </div>
+    <div class="ambient-grid" id="ambientGrid"></div>
   </div>
 
 </footer>
@@ -338,34 +299,15 @@
     </button>
   </div>
 </div>
-<div class="folder" id="linksFolder">
-  <div class="folder-grid glass">
-    <a class="dock-icon" href="https://archive.org/" target="_blank" rel="noopener" title="Internet Archive">
-      <span class="tile"><span class="glyph">&#x25A5;</span></span><span>Archive.org</span>
-    </a>
-    <a class="dock-icon" href="https://ribo.zone/" target="_blank" rel="noopener" title="Ribo Zone">
-      <span class="tile"><span class="glyph">&#x2748;</span></span><span>Ribo Zone</span>
-    </a>
-    <a class="dock-icon" href="https://bedr00mz.neocities.org/h0me" target="_blank" rel="noopener" title="bedr00mz">
-      <span class="tile"><span class="glyph">&#x2749;</span></span><span>bedr00mz</span>
-    </a>
-    <a class="dock-icon" href="https://sdaw.neocities.org/" target="_blank" rel="noopener" title="sDAW">
-      <span class="tile"><span class="glyph">&#x266B;</span></span><span>sDAW</span>
-    </a>
-    <a class="dock-icon" href="https://github.com/finnmckenty/NTSCRT" target="_blank" rel="noopener" title="NTSCRT">
-      <span class="tile"><span class="glyph">&#x25A6;</span></span><span>NTSCRT</span>
-    </a>
-    <a class="dock-icon" href="https://battleangelz.com" target="_blank" rel="noopener" title="Battle Angelz">
-      <span class="tile"><span class="glyph">&#x2660;</span></span><span>Battle Angelz</span>
-    </a>
-  </div>
-</div>
 
 <div class="modal" id="settings" hidden>
   <div class="panel modal-box">
     <h2 class="ptitle"><span class="glyph">&#x2699;</span>Settings
       <button type="button" class="icon-btn right" id="settings-close" title="Close">&#x2715;</button>
     </h2>
+    <h3 class="stitle">Make it yours</h3>
+    <p class="hint">Name, clocks, links, colours, panels and music.</p>
+    <button type="button" class="btn" id="set-setup">Run setup again</button>
     <h3 class="stitle">Location</h3>
     <div><span class="set-place" id="set-place"></span><button type="button" class="btn ghost small" id="set-loc">Change</button></div>
     <h3 class="stitle">Layout</h3>
@@ -374,13 +316,15 @@
     <h3 class="stitle">Ambient mode</h3>
     <label class="check"><input type="checkbox" id="set-ambient"> After 3 idle minutes, fade to a big clock with the music player and ambient sounds</label>
     <h3 class="stitle">Backup</h3>
-    <p class="hint">Your lists, notes, location and layout are saved in this browser only, until you clear its site data. Export a file to keep a copy or move to another device.</p>
+    <p class="hint">Your setup, lists, notes, location and layout are saved in this browser only, until you clear its site data. Export a file to keep a copy or move to another device.</p>
     <div class="btnrow">
       <button type="button" class="btn" id="set-export">Export backup</button>
       <button type="button" class="btn ghost" id="set-import">Import backup</button>
       <input type="file" id="set-file" accept="application/json,.json" hidden>
     </div>
     <div class="hint" id="set-msg">&nbsp;</div>
+    <h3 class="stitle">Credits</h3>
+    <p class="hint">Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Alerts from the US National Weather Service. Prices by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a>. Verses from the King James Version (public domain).</p>
   </div>
 </div>
 
@@ -401,9 +345,80 @@
   </div>
 </div>
 
-<script src="moon-calc.js"></script>
+<!-- Setup wizard: shown on first visit, and from Settings > Run setup again (setup.js) -->
+<div class="modal" id="wizard" hidden>
+  <div class="panel modal-box wiz-box" role="dialog" aria-modal="true" aria-labelledby="wiz-title">
+    <h2 class="ptitle"><span class="glyph">&#x2726;</span><span id="wiz-title">Set up your hub</span>
+      <span class="psub right" id="wiz-count">Step 1 of 4</span>
+      <button type="button" class="icon-btn" id="wiz-close" title="Close" hidden>&#x2715;</button>
+    </h2>
+    <div class="wiz-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <form id="wiz-form" novalidate>
+      <section class="wiz-step" data-step="1">
+        <h3 class="wiz-q">Let's make this hub yours.</h3>
+        <p class="hint">Four quick questions. Everything you enter stays in this browser, on this device.</p>
+        <label class="field" for="wiz-hubname">What should we call it?</label>
+        <input type="text" id="wiz-hubname" maxlength="40" placeholder="e.g. Maria's Hub" autocomplete="off">
+        <label class="field" for="wiz-name">Your first name, for the greeting (optional)</label>
+        <input type="text" id="wiz-name" maxlength="30" autocomplete="given-name">
+      </section>
+      <section class="wiz-step" data-step="2" hidden>
+        <h3 class="wiz-q">Where are you?</h3>
+        <p class="hint">For your weather, moon times and the best time to be outside. You can skip this and add it later.</p>
+        <label class="field" for="wiz-loc">ZIP code or city</label>
+        <div class="loc-row">
+          <input type="text" id="wiz-loc" placeholder="e.g. 15642 or Pittsburgh" autocomplete="postal-code">
+          <button type="button" class="btn" id="wiz-loc-find">Find</button>
+        </div>
+        <button type="button" class="btn ghost small" id="wiz-geo">Use my current location</button>
+        <p class="hint" id="wiz-loc-msg" aria-live="polite">&nbsp;</p>
+        <h4 class="stitle">Clocks for other cities</h4>
+        <div class="wiz-checks" id="wiz-clocks"></div>
+      </section>
+      <section class="wiz-step" data-step="3" hidden>
+        <h3 class="wiz-q">Your favourite sites</h3>
+        <p class="hint">They sit in the dock at the bottom, one tap away. Up to 8. You can leave this empty.</p>
+        <div id="wiz-links"></div>
+        <button type="button" class="btn ghost small" id="wiz-link-add">+ Add a site</button>
+      </section>
+      <section class="wiz-step" data-step="4" hidden>
+        <h3 class="wiz-q">Look and extras</h3>
+        <h4 class="stitle">Colour</h4>
+        <div class="wiz-swatches" id="wiz-accents" role="radiogroup" aria-label="Colour"></div>
+        <h4 class="stitle">Background</h4>
+        <div class="wiz-checks" id="wiz-bgs" role="radiogroup" aria-label="Background"></div>
+        <input type="text" id="wiz-bg-url" placeholder="Link to your image or video (https://...)" autocomplete="off" hidden>
+        <h4 class="stitle">Panels</h4>
+        <div class="wiz-checks">
+          <label class="check"><input type="checkbox" id="wiz-verse"> Daily Bible verse</label>
+          <label class="check"><input type="checkbox" id="wiz-markets"> Crypto prices</label>
+        </div>
+        <h4 class="stitle">Holidays and feast days</h4>
+        <div class="wiz-checks">
+          <label class="check"><input type="checkbox" id="wiz-h-us"> US holidays</label>
+          <label class="check"><input type="checkbox" id="wiz-h-church"> Church calendar</label>
+          <label class="check"><input type="checkbox" id="wiz-h-biblical"> Biblical feasts</label>
+        </div>
+        <h4 class="stitle">Music (optional)</h4>
+        <p class="hint">One per line: a name, a bar, then a link to an audio file. Only add music you own or have the rights to.</p>
+        <textarea id="wiz-music" rows="3" placeholder="Morning Song | https://example.com/morning.mp3"></textarea>
+      </section>
+      <p class="hint wiz-err" id="wiz-err" aria-live="polite">&nbsp;</p>
+      <div class="btnrow wiz-nav">
+        <button type="button" class="btn ghost" id="wiz-skip">Skip for now</button>
+        <span class="wiz-gap"></span>
+        <button type="button" class="btn ghost" id="wiz-back" hidden>Back</button>
+        <button type="submit" class="btn" id="wiz-next">Next</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="config.defaults.js?v=1"></script>
+<script src="setup.js?v=2"></script>
+<script src="moon-calc.js?v=1"></script>
 <script src="vendor/gridstack-all.js"></script>
-<script src="angelhub.js?v=6"></script>
-<script src="angel.js?v=2"></script>
+<script src="hub.js?v=1"></script>
+<script src="widgets.js?v=1"></script>
 </body>
 </html>

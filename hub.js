@@ -1,21 +1,17 @@
-/* angelHUB (public) - dashboard logic: weather, moon, holidays, lists, layout.
-   Each visitor picks their own location (ZIP code or city); location, lists and
-   panel layout are kept in this browser's localStorage under ahub_* keys. */
+/* Hub - dashboard logic: weather, moon, holidays, lists, layout.
+   Everything personal (profile, location, lists, notes, layout) is kept in this
+   browser's localStorage under hub_* keys. Nothing about the user is in these files.
+   Settings come from window.HUB.cfg (config.defaults.js merged with the saved profile, setup.js). */
 (function () {
   'use strict';
 
-  var M = window.CovenantMoon;
-  var LOC = load('ahub_location', null); // { lat, lon, name } chosen by the visitor
+  var M = window.HubMoon;
+  var LOC = load('hub_location', null); // { lat, lon, name } chosen by the visitor
   var LAT = LOC ? LOC.lat : null, LON = LOC ? LOC.lon : null, PLACE = LOC ? LOC.name : '';
   var DAY = 86400000;
 
-  var ZONES = [
-    ['Los Angeles', 'America/Los_Angeles', [34.05, -118.24]], ['Denver', 'America/Denver', [39.74, -104.99]],
-    ['Chicago', 'America/Chicago', [41.88, -87.63]], ['New York', 'America/New_York', [40.71, -74.01]],
-    ['UTC', 'UTC', null], ['London', 'Europe/London', [51.51, -0.13]], ['Paris', 'Europe/Paris', [48.86, 2.35]],
-    ['Dubai', 'Asia/Dubai', [25.2, 55.27]], ['Mumbai', 'Asia/Kolkata', [19.08, 72.88]],
-    ['Tokyo', 'Asia/Tokyo', [35.68, 139.65]], ['Sydney', 'Australia/Sydney', [-33.87, 151.21]]
-  ];
+  // World clocks the visitor ticked in setup (full list in config.defaults.js)
+  var ZONES = window.HUB_ZONES.filter(function (z) { return HUB.cfg.clocks.indexOf(z[0]) !== -1; });
 
   var WX_CODES = {
     0: 'Clear', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
@@ -77,7 +73,8 @@
       renderMoon();
       renderBills();
     }
-    $('tb-greet').textContent = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    $('tb-greet').textContent = (h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') +
+      (HUB.cfg.name ? ', ' + HUB.cfg.name : '');
     tickZones(now);
   }
 
@@ -157,7 +154,9 @@
     var xmas = new Date(year, 11, 25);
     var advent = nthSundayBefore(xmas, 4);
     var easter = easterSunday(year);
+    var H = HUB.cfg.holidays;
 
+    if (H.us) {
     add(new Date(year, 0, 1), "New Year's Day", true);
     add(nthDow(year, 0, 1, 3), 'MLK Day', true);
     add(new Date(year, 1, 14), "Valentine's Day", true);
@@ -176,7 +175,9 @@
     add(new Date(year, 11, 24), 'Christmas Eve', true);
     add(xmas, 'Christmas', true);
     add(new Date(year, 11, 31), "New Year's Eve", true);
+    }
 
+    if (H.church) {
     add(new Date(year, 0, 6), 'Epiphany');
     add(addDays(easter, -46), 'Ash Wednesday');
     add(addDays(easter, -7), 'Palm Sunday');
@@ -188,7 +189,9 @@
     add(new Date(year, 10, 1), 'All Saints');
     add(addDays(advent, -7), 'Christ the King');
     add(advent, 'Advent begins');
+    }
 
+    if (!H.biblical) return out;
     var nisan = nisan1Utc(year);
     var n1 = utcDay(nisan.date);
     add(n1, 'Nisan 1');
@@ -310,6 +313,7 @@
   // Current conditions for every banner city, one multi-location request
   function loadZoneWeather() {
     var zs = zoneEls.filter(function (z) { return z.ll; });
+    if (!zs.length) return;
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + zs.map(function (z) { return z.ll[0]; }).join(',') +
       '&longitude=' + zs.map(function (z) { return z.ll[1]; }).join(',') +
       '&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit';
@@ -741,8 +745,8 @@
   }
 
   // ---- To do ------------------------------------------------------------
-  var todos = load('ahub_todos', []);
-  function saveTodos() { save('ahub_todos', todos); }
+  var todos = load('hub_todos', []);
+  function saveTodos() { save('hub_todos', todos); }
   function renderTodos() {
     var ul = clear($('todo-list'));
     var open = todos.filter(function (t) { return !t.done; }).length;
@@ -772,8 +776,8 @@
   };
 
   // ---- Bills ------------------------------------------------------------
-  var bills = load('ahub_bills', []);
-  function saveBills() { save('ahub_bills', bills); }
+  var bills = load('hub_bills', []);
+  function saveBills() { save('hub_bills', bills); }
   function nextMonth(s) {
     var d = fromYmd(s);
     var target = new Date(d.getFullYear(), d.getMonth() + 1, 1);
@@ -828,8 +832,8 @@
 
   // ---- Quick notes ------------------------------------------------------
   var NOTE_COLORS = 5;
-  var notes = load('ahub_notes', []);
-  function saveNotes() { save('ahub_notes', notes); }
+  var notes = load('hub_notes', []);
+  function saveNotes() { save('hub_notes', notes); }
   function renderNotes() {
     var grid = clear($('note-grid'));
     if (!notes.length) grid.appendChild(el('div', { class: 'empty', text: 'No notes. Use + Note.' }));
@@ -869,7 +873,7 @@
     return Math.max(40, Math.floor((window.innerHeight - top - 8 - foot - bh) / ROWS));
   }
   function initLayout() {
-    var saved = load('ahub_layout3', null);
+    var saved = load('hub_layout3', null);
     if (Array.isArray(saved)) {
       saved.forEach(function (n) {
         var item = document.querySelector('.grid-stack-item[gs-id="' + n.id + '"]');
@@ -891,7 +895,7 @@
     grid.on('change', function () {
       // the one-column fallback on narrow windows must not overwrite the saved desktop layout
       if (grid.getColumn() !== COLS) return;
-      save('ahub_layout3', grid.save(false).filter(function (n) { return n.id !== 'clocks'; })
+      save('hub_layout3', grid.save(false).filter(function (n) { return n.id !== 'clocks'; })
         .map(function (n) { return { id: n.id, x: n.x, y: n.y, w: n.w, h: n.h }; }));
     });
     window.addEventListener('resize', function () { grid.cellHeight(cellH()); });
@@ -913,6 +917,7 @@
     var mq = window.matchMedia('(max-width: 900px)');
     var clocks = $('clocks'), banner = document.querySelector('.banner'), item = null;
     function place() {
+      if (!ZONES.length) return; // no clocks chosen in setup: nothing to dock on phones
       if (mq.matches && !item) {
         item = document.createElement('div');
         item.className = 'grid-stack-item';
@@ -957,12 +962,12 @@
   $('settings-close').onclick = function () { $('settings').hidden = true; };
   $('settings').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
   $('set-reset').onclick = function () {
-    try { localStorage.removeItem('ahub_layout3'); } catch (e) {}
+    try { localStorage.removeItem('hub_layout3'); } catch (e) {}
     location.reload();
   };
   $('set-export').onclick = function () {
-    var blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), todos: todos, bills: bills, notes: notes, layout: load('ahub_layout3', null) }, null, 2)], { type: 'application/json' });
-    var a = el('a', { href: URL.createObjectURL(blob), download: 'dashboard-backup-' + ymd(new Date()) + '.json' });
+    var blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), profile: load('hub_profile', null), location: LOC, todos: todos, bills: bills, notes: notes, layout: load('hub_layout3', null) }, null, 2)], { type: 'application/json' });
+    var a = el('a', { href: URL.createObjectURL(blob), download: 'hub-backup-' + ymd(new Date()) + '.json' });
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   };
@@ -977,11 +982,14 @@
         if (!Array.isArray(d.todos) || !Array.isArray(d.bills) || !Array.isArray(d.notes)) throw new Error('bad file');
         todos = d.todos; bills = d.bills; notes = d.notes;
         saveTodos(); saveBills(); saveNotes();
+        if (d.profile && typeof d.profile === 'object') save('hub_profile', d.profile);
+        if (d.location && typeof d.location.lat === 'number' && typeof d.location.lon === 'number') save('hub_location', d.location);
+        if (d.profile || d.location) { location.reload(); return; }
         renderTodos(); renderBills(); renderNotes();
-        if (Array.isArray(d.layout)) { save('ahub_layout3', d.layout); location.reload(); return; }
+        if (Array.isArray(d.layout)) { save('hub_layout3', d.layout); location.reload(); return; }
         $('set-msg').textContent = 'Backup imported.';
       } catch (e) {
-        $('set-msg').textContent = 'That file is not a dashboard backup.';
+        $('set-msg').textContent = 'That file is not a Hub backup.';
       }
     };
     reader.readAsText(f);
@@ -1016,9 +1024,10 @@
         return { lat: c.latitude, lon: c.longitude, name: c.name + (c.admin1 ? ', ' + c.admin1 : '') + (c.country_code && c.country_code !== 'US' ? ', ' + c.country_code : '') };
       });
   }
+  window.hubGeocode = geocode; // the setup wizard looks places up the same way
   function setLocation(l) {
     LOC = l; LAT = l.lat; LON = l.lon; PLACE = l.name;
-    save('ahub_location', l);
+    save('hub_location', l);
     $('alerts').hidden = true;
     renderPlace();
     loadWeather();
@@ -1060,7 +1069,7 @@
   tickClock();
   initLayout();
   renderPlace();
-  if (!LOC) openLocation();
+  if (!LOC && !HUB.firstRun) openLocation(); // first run: the setup wizard asks instead
   setInterval(tickClock, 1000);
   loadWeather();
   loadZoneWeather();

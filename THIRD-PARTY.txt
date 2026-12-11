@@ -1,0 +1,30 @@
+Third-party parts of Hub
+========================
+
+Bundled in this folder
+----------------------
+GridStack.js (vendor/gridstack-all.js, vendor/gridstack.min.css)
+  Drag-and-resize dashboard grid. MIT License. https://gridstackjs.com
+
+Loaded from the web
+-------------------
+Fonts: Outfit, Inter, Chakra Petch, JetBrains Mono, via Google Fonts.
+  SIL Open Font License 1.1. https://fonts.google.com
+
+Data services (called from the visitor's browser)
+-------------------------------------------------
+Open-Meteo: weather forecast, air quality and place search.
+  Data under CC BY 4.0, attribution required (shown in Settings > Credits). https://open-meteo.com
+US National Weather Service: active weather alerts. Public domain. https://www.weather.gov
+Zippopotam.us: US ZIP code lookup. https://www.zippopotam.us
+CoinGecko: crypto prices, only when the Markets panel is on. Attribution shown in Settings > Credits. https://www.coingecko.com
+
+Content
+-------
+Daily verses: King James Version, public domain.
+Moon phases and feast dates: calculated in moon-calc.js (standard astronomical algorithms), no outside data.
+
+Not included
+------------
+No music or ambient sound files ship with Hub. Anything a visitor adds in setup
+is their own, linked from where they keep it.
